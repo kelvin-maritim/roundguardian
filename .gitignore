@@ -1,2 +1,6 @@
 dataset/
 .DS_Store
+best.pt
+videos/
+*.webm
+*.pt
