@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Traversal Logs</title>
+  </head>
+  <body>
+    <h1>Vehicle Traversal Logs</h1>
+    <table>
+      <thead>
+        <tr>
+          <th>Vehicle ID</th>
+          <th>Zone</th>
+          <th>Timestamp</th>
+          <th>Centroid</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for vehicle_id, logs in traversal_logs.items() %} {% for log in logs
+        %}
+        <tr>
+          <td>{{ log.vehicle_id }}</td>
+          <td>{{ log.zone }}</td>
+          <td>{{ log.timestamp }}</td>
+          <td>{{ log.centroid }}</td>
+        </tr>
+        {% endfor %} {% endfor %}
+      </tbody>
+    </table>
+  </body>
+</html>

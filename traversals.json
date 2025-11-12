@@ -1,0 +1,35 @@
+{
+  "Zone 1": [
+    ["Zone 1", "Zone 3", "Zone 15"],
+    ["Zone 1", "Zone 3", "Zone 6", "Zone 17"]
+  ],
+  "Zone 2": [
+    ["Zone 2", "Zone 3", "Zone 12", "Zone 6", "Zone 18"],
+    ["Zone 2", "Zone 3", "Zone 12", "Zone 9", "Zone 19"],
+    ["Zone 2", "Zone 3", "Zone 12", "Zone 11", "Zone 14"]
+  ],
+  "Zone 4": [
+    ["Zone 4", "Zone 6", "Zone 12", "Zone 9", "Zone 19"],
+    ["Zone 4", "Zone 6", "Zone 12", "Zone 11", "Zone 14"],
+    ["Zone 4", "Zone 6", "Zone 12", "Zone 3", "Zone 16"]
+  ],
+  "Zone 5": [
+    ["Zone 5", "Zone 6", "Zone 17"],
+    ["Zone 5", "Zone 6", "Zone 9", "Zone 19"]
+  ],
+  "Zone 7": [
+    ["Zone 7", "Zone 9", "Zone 12", "Zone 11", "Zone 14"],
+    ["Zone 7", "Zone 9", "Zone 12", "Zone 3", "Zone 16"],
+    ["Zone 7", "Zone 9", "Zone 12", "Zone 6", "Zone 18"]
+  ],
+  "Zone 8": [
+    ["Zone 8", "Zone 9", "Zone 19,"],
+    ["Zone 8", "Zone 9", "Zone 11", "Zone 13"]
+  ],
+  "Zone 10": [
+    ["Zone 10", "Zone 11", "Zone 13,"],
+    ["Zone 10", "Zone 11", "Zone 3", "Zone 15"],
+    ["Zone 10", "Zone 11", "Zone 12", "Zone 6", "Zone 18"],
+    ["Zone 10", "Zone 11", "Zone 12", "Zone 9", "Zone 19"]
+  ]
+}

@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Image Coordinate Extractor</title>
+    <style>
+      :root {
+        --primary-color: #2563eb;
+        --primary-hover: #1d4ed8;
+        --primary-active: #1e40af;
+        --bg-color: #f8fafc;
+        --border-radius: 12px;
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        --sidebar-width: 250px;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: var(--bg-color);
+        color: #1e293b;
+        min-height: 100vh;
+        display: flex;
+      }
+
+      /* New Sidebar Styles */
+      .sidebar {
+        width: var(--sidebar-width);
+        background-color: white;
+        box-shadow: var(--shadow-md);
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        padding: 2rem 0;
+        z-index: 10;
+      }
+
+      .sidebar-logo {
+        padding: 0 2rem 2rem;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        border-bottom: 1px solid #e2e8f0;
+        margin-bottom: 1rem;
+      }
+
+      .sidebar-menu {
+        list-style: none;
+        padding: 0;
+      }
+
+      .sidebar-menu li {
+        margin-bottom: 0.5rem;
+      }
+
+      .sidebar-menu a {
+        display: flex;
+        align-items: center;
+        padding: 1rem 2rem;
+        color: #1e293b;
+        text-decoration: none;
+        transition: all 0.3s ease;
+      }
+
+      .sidebar-menu a:hover {
+        background-color: #f1f5f9;
+        color: var(--primary-color);
+      }
+
+      .sidebar-menu .active {
+        background-color: #f1f5f9;
+        color: var(--primary-color);
+        border-right: 3px solid var(--primary-color);
+      }
+
+      /* Modified container style to account for sidebar */
+      .main-content {
+        margin-left: var(--sidebar-width);
+        flex-grow: 1;
+        padding: 2rem;
+      }
+
+      .container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 2.5rem;
+        background: white;
+        box-shadow: var(--shadow-lg);
+        border-radius: var(--border-radius);
+      }
+
+      /* Responsive adjustments */
+      @media (max-width: 1024px) {
+        .sidebar {
+          width: 200px;
+          --sidebar-width: 200px;
+        }
+
+        .sidebar-logo {
+          padding: 0 1rem 1.5rem;
+          font-size: 1.25rem;
+        }
+
+        .sidebar-menu a {
+          padding: 0.75rem 1rem;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .sidebar {
+          transform: translateX(-100%);
+          transition: transform 0.3s ease;
+        }
+
+        .sidebar.active {
+          transform: translateX(0);
+        }
+
+        .main-content {
+          margin-left: 0;
+        }
+
+        .container {
+          padding: 1.5rem;
+        }
+      }
+
+      h1 {
+        text-align: center;
+        margin: 0 0 2rem 0;
+        color: #0f172a;
+        font-size: 2.25rem;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+      }
+
+      .container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 2.5rem;
+        background: white;
+        box-shadow: var(--shadow-lg);
+        border-radius: var(--border-radius);
+      }
+
+      #image-upload {
+        width: 100%;
+        padding: 1.5rem;
+        background: #f8fafc;
+        border: 2px dashed #cbd5e1;
+        border-radius: var(--border-radius);
+        cursor: pointer;
+        margin-bottom: 1.5rem;
+        transition: border-color 0.3s ease, background-color 0.3s ease;
+      }
+
+      #image-upload:hover {
+        border-color: var(--primary-color);
+        background: #f1f5f9;
+      }
+
+      #image-container {
+        position: relative;
+        display: block;
+        margin: 1.5rem 0;
+        border: 2px dashed #cbd5e1;
+        border-radius: var(--border-radius);
+        overflow: hidden;
+        background: #f8fafc;
+        min-height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #uploaded-image {
+        max-width: 100%;
+        height: auto;
+        display: block;
+        border-radius: calc(var(--border-radius) - 2px);
+        transition: transform 0.3s ease;
+      }
+
+      canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+      }
+
+      .buttons {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin: 2rem 0;
+        flex-wrap: wrap;
+      }
+
+      .buttons button {
+        padding: 0.75rem 1.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: white;
+        background-color: var(--primary-color);
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: var(--shadow-sm);
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+      }
+
+      .buttons button:hover {
+        background-color: var(--primary-hover);
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-md);
+      }
+
+      .buttons button:active {
+        background-color: var(--primary-active);
+        transform: translateY(0);
+        box-shadow: var(--shadow-sm);
+      }
+
+      #coordinates-list {
+        margin-top: 2rem;
+        padding: 1.5rem;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-sm);
+      }
+
+      #coordinates-list h2 {
+        margin: 0 0 1rem;
+        font-size: 1.25rem;
+        color: #0f172a;
+        font-weight: 600;
+      }
+
+      #coordinates {
+        list-style-type: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      #coordinates li {
+        padding: 0.75rem 1rem;
+        background: white;
+        margin: 0;
+        border-radius: 6px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          monospace;
+        font-size: 0.875rem;
+        border: 1px solid #e2e8f0;
+        box-shadow: var(--shadow-sm);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      #coordinates li:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-md);
+      }
+
+      @media (max-width: 640px) {
+        body {
+          padding: 1rem;
+        }
+
+        .container {
+          padding: 1.5rem;
+        }
+
+        h1 {
+          font-size: 1.75rem;
+          margin-bottom: 1.5rem;
+        }
+
+        .buttons {
+          flex-direction: column;
+        }
+
+        .buttons button {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="sidebar-logo">RoundGuardian</div>
+      <ul class="sidebar-menu">
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="#" class="active">Define Zones</a></li>
+        <li><a href="/violations">Violations</a></li>
+      </ul>
+    </aside>
+    <div class="main-content">
+      <div class="container">
+        <h1>Image Coordinate Extractor</h1>
+        <input type="file" id="image-upload" accept="image/*" />
+        <div id="image-container">
+          <img id="uploaded-image" src="" alt="Uploaded Image" />
+          <canvas id="drawing-canvas"></canvas>
+        </div>
+        <div class="buttons">
+          <button id="save-button">Save Coordinates</button>
+          <button id="undo-button">Undo Last Point</button>
+          <button id="back-button">Back</button>
+          <button id="new-zone-button">New Zone</button>
+          <button id="mirror-button">Mirror Image</button>
+        </div>
+        <div id="coordinates-list">
+          <h2>Coordinates:</h2>
+          <ul id="coordinates"></ul>
+        </div>
+      </div>
+    </div>
+  </body>
+  <script>
+    let zones = [] // Store all zones
+    let currentZone = null // Track the current zone being drawn
+    let canvas, ctx
+
+    // Initialize canvas
+    function initCanvas() {
+      canvas = document.getElementById("drawing-canvas")
+      ctx = canvas.getContext("2d")
+      ctx.lineWidth = 2
+    }
+
+    // Draw all zones
+    function drawZones() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height) // Clear the canvas
+      zones.forEach((zone, index) => {
+        ctx.strokeStyle = zone.color
+        ctx.fillStyle = zone.color
+        if (zone.points.length > 0) {
+          // Draw lines
+          ctx.beginPath()
+          ctx.moveTo(zone.points[0].clientX, zone.points[0].clientY)
+          for (let i = 1; i < zone.points.length; i++) {
+            ctx.lineTo(zone.points[i].clientX, zone.points[i].clientY)
+          }
+          // Close the shape by connecting the last point to the first
+          ctx.lineTo(zone.points[0].clientX, zone.points[0].clientY)
+          ctx.stroke()
+
+          // Draw points
+          zone.points.forEach((point) => {
+            ctx.beginPath()
+            ctx.arc(point.clientX, point.clientY, 5, 0, Math.PI * 2)
+            ctx.fill()
+          })
+        }
+      })
+    }
+
+    // Add a new zone
+    function startNewZone() {
+      currentZone = {
+        id: zones.length + 1,
+        points: [],
+        color: `hsl(${Math.random() * 360}, 70%, 50%)`, // Random color for each zone
+      }
+      zones.push(currentZone)
+    }
+
+    // Handle image upload
+    document
+      .getElementById("image-upload")
+      .addEventListener("change", function (event) {
+        const file = event.target.files[0]
+        if (file) {
+          const reader = new FileReader()
+          reader.onload = function (e) {
+            const img = document.getElementById("uploaded-image")
+            img.src = e.target.result
+            img.onload = function () {
+              // Clear previous zones and coordinates
+              zones = []
+              currentZone = null
+              document.getElementById("coordinates").innerHTML = ""
+              // Resize canvas to match the image
+              canvas.width = img.width
+              canvas.height = img.height
+              ctx.clearRect(0, 0, canvas.width, canvas.height)
+              startNewZone() // Start the first zone
+            }
+          }
+          reader.readAsDataURL(file)
+        }
+      })
+
+    // Handle clicks on the image
+    document
+      .getElementById("image-container")
+      .addEventListener("click", function (event) {
+        const img = document.getElementById("uploaded-image")
+        const rect = img.getBoundingClientRect()
+
+        // Calculate the relative coordinates
+        const x = (event.clientX - rect.left) / rect.width
+        const y = (event.clientY - rect.top) / rect.height
+
+        // Adjust for mirrored image (flip the x-coordinate)
+        const mirroredX = 1 - x
+
+        // Add the point to the current zone
+        currentZone.points.push({
+          x: mirroredX,
+          y,
+          clientX: event.clientX - rect.left,
+          clientY: event.clientY - rect.top,
+        })
+
+        // Redraw all zones
+        drawZones()
+
+        // Display the scaled coordinates
+        const coordinatesList = document.getElementById("coordinates")
+        const li = document.createElement("li")
+        li.textContent = `Zone ${currentZone.id}: (${mirroredX.toFixed(
+          4
+        )}, ${y.toFixed(4)})`
+        coordinatesList.appendChild(li)
+      })
+
+    // Save Coordinates Button
+    document
+      .getElementById("save-button")
+      .addEventListener("click", function () {
+        let coordinatesData = ""
+        zones.forEach((zone) => {
+          coordinatesData += `Zone ${zone.id}:\n`
+          zone.points.forEach((point) => {
+            coordinatesData += `(${point.x.toFixed(4)}, ${point.y.toFixed(
+              4
+            )})\n`
+          })
+          coordinatesData += "\n"
+        })
+        const blob = new Blob([coordinatesData], { type: "text/plain" })
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement("a")
+        a.href = url
+        a.download = "coordinates.txt"
+        a.click()
+        URL.revokeObjectURL(url)
+      })
+
+    // Undo Last Point Button
+    document
+      .getElementById("undo-button")
+      .addEventListener("click", function () {
+        if (currentZone && currentZone.points.length > 0) {
+          currentZone.points.pop() // Remove the last point
+          drawZones() // Redraw the canvas
+          document.getElementById("coordinates").lastChild.remove() // Remove the last coordinate
+        }
+      })
+
+    // Back Button (Reset)
+    document
+      .getElementById("back-button")
+      .addEventListener("click", function () {
+        zones = []
+        currentZone = null
+        ctx.clearRect(0, 0, canvas.width, canvas.height) // Clear the canvas
+        document.getElementById("coordinates").innerHTML = ""
+        document.getElementById("uploaded-image").src = ""
+        document.getElementById("image-upload").value = ""
+      })
+
+    // New Zone Button
+    document
+      .getElementById("new-zone-button")
+      .addEventListener("click", function () {
+        startNewZone()
+      })
+
+    // Mirror Image Button
+    document
+      .getElementById("mirror-button")
+      .addEventListener("click", function () {
+        const img = document.getElementById("uploaded-image")
+        if (img.style.transform === "scaleX(-1)") {
+          img.style.transform = "scaleX(1)" // Unmirror the image
+        } else {
+          img.style.transform = "scaleX(-1)" // Mirror the image
+        }
+      })
+
+    // Initialize the canvas when the page loads
+    initCanvas()
+  </script>
+</html>

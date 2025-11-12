@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Violations</title>
+    <style>
+      :root {
+        --primary-color: #2563eb;
+        --primary-hover: #1d4ed8;
+        --primary-active: #1e40af;
+        --bg-color: #f8fafc;
+        --border-radius: 12px;
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        --sidebar-width: 250px;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: var(--bg-color);
+        color: #1e293b;
+        min-height: 100vh;
+        display: flex;
+      }
+
+      .sidebar {
+        width: var(--sidebar-width);
+        background-color: white;
+        box-shadow: var(--shadow-md);
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        padding: 2rem 0;
+        z-index: 10;
+      }
+
+      .sidebar-logo {
+        padding: 0 2rem 2rem;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        border-bottom: 1px solid #e2e8f0;
+        margin-bottom: 1rem;
+      }
+
+      .sidebar-menu {
+        list-style: none;
+        padding: 0;
+      }
+
+      .sidebar-menu li {
+        margin-bottom: 0.5rem;
+      }
+
+      .sidebar-menu a {
+        display: flex;
+        align-items: center;
+        padding: 1rem 2rem;
+        color: #1e293b;
+        text-decoration: none;
+        transition: all 0.3s ease;
+      }
+
+      .sidebar-menu a:hover {
+        background-color: #f1f5f9;
+        color: var(--primary-color);
+      }
+
+      .sidebar-menu .active {
+        background-color: #f1f5f9;
+        color: var(--primary-color);
+        border-right: 3px solid var(--primary-color);
+      }
+
+      .main-content {
+        margin-left: var(--sidebar-width);
+        flex-grow: 1;
+        padding: 2rem;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2.5rem;
+        background: white;
+        box-shadow: var(--shadow-lg);
+        border-radius: var(--border-radius);
+      }
+
+      h1 {
+        text-align: left;
+        margin: 0 0 2rem 0;
+        color: #0f172a;
+        font-size: 2.25rem;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+      }
+
+      .table-container {
+        overflow-x: auto;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-sm);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        background-color: white;
+      }
+
+      th,
+      td {
+        padding: 1rem;
+        text-align: left;
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      th {
+        background-color: #f8fafc;
+        font-weight: 600;
+        color: #1e293b;
+        white-space: nowrap;
+        position: sticky;
+        top: 0;
+      }
+
+      td {
+        color: #475569;
+      }
+
+      tbody tr {
+        transition: background-color 0.2s ease;
+      }
+
+      tbody tr:hover {
+        background-color: #f1f5f9;
+      }
+
+      /* First column styling */
+      th:first-child,
+      td:first-child {
+        font-weight: 500;
+        color: var(--primary-color);
+      }
+
+      /* Status styling */
+      .violation-type {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        background-color: #fee2e2;
+        color: #991b1b;
+      }
+
+      @media (max-width: 1024px) {
+        .sidebar {
+          width: 200px;
+          --sidebar-width: 200px;
+        }
+
+        .sidebar-logo {
+          padding: 0 1rem 1.5rem;
+          font-size: 1.25rem;
+        }
+
+        .sidebar-menu a {
+          padding: 0.75rem 1rem;
+        }
+
+        .container {
+          padding: 1.5rem;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .sidebar {
+          transform: translateX(-100%);
+          transition: transform 0.3s ease;
+        }
+
+        .sidebar.active {
+          transform: translateX(0);
+        }
+
+        .main-content {
+          margin-left: 0;
+        }
+
+        h1 {
+          font-size: 1.75rem;
+        }
+
+        .container {
+          padding: 1rem;
+        }
+
+        th,
+        td {
+          padding: 0.75rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="sidebar-logo">RoundGuardian</div>
+      <ul class="sidebar-menu">
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/define_zones">Define Zones</a></li>
+        <li><a href="#" class="active">Violations</a></li>
+      </ul>
+    </aside>
+
+    <div class="main-content">
+      <div class="container">
+        <h1>Violations</h1>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Violation ID</th>
+                <th>Vehicle ID</th>
+                <th>Timestamp</th>
+                <th>Violation Type</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for violation in violations %}
+              <tr>
+                <td>{{ violation.violation_id }}</td>
+                <td>{{ violation.vehicle_id }}</td>
+                <td>{{ violation.timestamp }}</td>
+                <td>
+                  <span class="violation-type"
+                    >{{ violation.zone_sequence }}</span
+                  >
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
